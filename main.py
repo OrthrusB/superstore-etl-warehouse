@@ -4,7 +4,7 @@ from src.load import MySQLLoader
 
 
 def run_etl():
-    print("SuperStore PipeLine")
+    print("Starting Superstore ETL Pipeline")
 
     # 1. EXTRACT
     extractor = DataExtractor(data_dir="data")
@@ -16,14 +16,21 @@ def run_etl():
     dimensions = transformer.build_dimensions()
     fact_staging = transformer.build_fact_staging()
 
-    # 3. LOAD
+    # 3. LOAD (One table at a time)
     loader = MySQLLoader()
     loader.clear_existing_data()
-    loader.load_dimensions(dimensions)
-    loader.load_fact(fact_staging)
 
-    print(" ETL Pipeline Completed!!")
+    loader.load_dim_customer(dimensions["dim_customer"])
+    loader.load_dim_product(dimensions["dim_product"])
+    loader.load_dim_location(dimensions["dim_location"])
+    loader.load_dim_date(dimensions["dim_date"])
+    loader.load_fact_sales(fact_staging)
+
+    print("ETL Pipeline Completed Successfully!")
 
 
 if __name__ == "__main__":
     run_etl()
+
+
+#.venv\Scripts\activate.bat
